@@ -11,10 +11,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v=16">
+    <link rel="stylesheet" href="{{ asset('css/marketplace.css') }}?v=17">
     <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
-<body class="mp-body">
+@php
+    // Hide bottom nav on ticket purchase form so users don't tap it by accident while typing.
+    $hideTabbar = request()->routeIs('public.events.show');
+@endphp
+<body class="mp-body{{ $hideTabbar ? ' mp-hide-tabbar' : '' }}">
     <header class="mp-top">
         <a href="{{ route('public.discover') }}" class="mp-brand">
             @if(file_exists(public_path('images/logo.png')))
@@ -49,26 +53,28 @@
         </footer>
     </main>
 
-    <nav class="mp-tabbar mp-tabbar-4" aria-label="Primary">
-        <a href="{{ route('public.discover') }}" class="{{ request()->routeIs('public.discover') ? 'is-active' : '' }}">
-            <i class="fas fa-compass" aria-hidden="true"></i>
-            <span>{{ __('public.discover') }}</span>
-        </a>
-        <a href="{{ route('public.organizers') }}" class="{{ request()->routeIs('public.organizers*') ? 'is-active' : '' }}">
-            <i class="fas fa-building" aria-hidden="true"></i>
-            <span>{{ __('public.organizers') }}</span>
-        </a>
-        <a href="{{ route('public.tickets') }}" class="{{ request()->routeIs('public.tickets') || request()->routeIs('public.orders*') ? 'is-active' : '' }}">
-            <i class="fas fa-ticket-alt" aria-hidden="true"></i>
-            <span>{{ __('public.my_tickets') }}</span>
-        </a>
-        <a href="{{ route('public.profile') }}" class="{{ request()->routeIs('public.profile') ? 'is-active' : '' }}">
-            <i class="fas fa-user" aria-hidden="true"></i>
-            <span>{{ __('public.profile_tab') }}</span>
-        </a>
-    </nav>
+    @unless ($hideTabbar)
+        <nav class="mp-tabbar mp-tabbar-4" aria-label="Primary">
+            <a href="{{ route('public.discover') }}" class="{{ request()->routeIs('public.discover') ? 'is-active' : '' }}">
+                <i class="fas fa-compass" aria-hidden="true"></i>
+                <span>{{ __('public.discover') }}</span>
+            </a>
+            <a href="{{ route('public.organizers') }}" class="{{ request()->routeIs('public.organizers*') ? 'is-active' : '' }}">
+                <i class="fas fa-building" aria-hidden="true"></i>
+                <span>{{ __('public.organizers') }}</span>
+            </a>
+            <a href="{{ route('public.tickets') }}" class="{{ request()->routeIs('public.tickets') || request()->routeIs('public.orders*') ? 'is-active' : '' }}">
+                <i class="fas fa-ticket-alt" aria-hidden="true"></i>
+                <span>{{ __('public.my_tickets') }}</span>
+            </a>
+            <a href="{{ route('public.profile') }}" class="{{ request()->routeIs('public.profile') ? 'is-active' : '' }}">
+                <i class="fas fa-user" aria-hidden="true"></i>
+                <span>{{ __('public.profile_tab') }}</span>
+            </a>
+        </nav>
+    @endunless
 
-    <script src="{{ asset('js/marketplace.js') }}?v=5" defer></script>
+    <script src="{{ asset('js/marketplace.js') }}?v=6" defer></script>
     @stack('scripts')
 </body>
 </html>

@@ -131,9 +131,39 @@
         }
     });
 
+    function isEditableTarget(target) {
+        if (! target || ! target.closest) {
+            return false;
+        }
+
+        return Boolean(target.closest('input, textarea, select, button, a, label, [contenteditable="true"], .mp-btn'));
+    }
+
+    function dismissKeyboard(event) {
+        if (isEditableTarget(event.target)) {
+            return;
+        }
+
+        var active = document.activeElement;
+        if (! active) {
+            return;
+        }
+
+        var tag = (active.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
+            active.blur();
+        }
+    }
+
+    function bootKeyboardDismiss() {
+        document.addEventListener('touchend', dismissKeyboard, { passive: true });
+        document.addEventListener('mousedown', dismissKeyboard);
+    }
+
     function boot() {
         bootTelegram();
         bootAdCarousel();
+        bootKeyboardDismiss();
     }
 
     if (document.readyState === 'loading') {

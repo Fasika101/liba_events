@@ -41,6 +41,15 @@ body.mp-body {
     padding-bottom: calc(78px + var(--mp-safe-b));
 }
 
+/* Ticket purchase form: no bottom nav (avoids accidental taps while typing) */
+body.mp-body.mp-hide-tabbar {
+    padding-bottom: calc(16px + var(--mp-safe-b));
+}
+
+body.mp-body.mp-hide-tabbar .mp-tabbar {
+    display: none !important;
+}
+
 /* Login-page style glowing orbs */
 body.mp-body::before,
 body.mp-body::after {
