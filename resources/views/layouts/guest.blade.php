@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     @include('partials.mobile-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Liba Events') }} — Sign In</title>
+    <title>{{ config('app.name', 'ሐዊረ | Hawire') }} — Sign In</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,7 +214,7 @@
                     <i class="fas fa-ticket-alt"></i>
                 </div>
             @endif
-            <!-- <h1>{{ config('app.name', 'Liba Events') }}</h1> -->
+            <!-- <h1>{{ config('app.name', 'ሐዊረ | Hawire') }}</h1> -->
             <p>Ticket Sales Management</p>
         </div>
 

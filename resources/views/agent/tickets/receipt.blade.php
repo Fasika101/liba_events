@@ -219,7 +219,7 @@
                     <div>
                         <div class="org-name">
                             <i class="fas fa-ticket-alt mr-2" style="opacity:.8;"></i>
-                            {{ config('app.name', 'Liba Events') }}
+                            {{ config('app.name', 'ሐዊረ | Hawire') }}
                         </div>
                         <div class="event-name">{{ $ticket->event->title ?? 'Event Ticket' }}</div>
                     </div>

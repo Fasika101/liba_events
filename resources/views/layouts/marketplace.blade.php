@@ -27,7 +27,7 @@
                 <span class="mp-brand-mark" aria-hidden="true"><i class="fas fa-ticket-alt"></i></span>
             @endif
             <span class="mp-brand-text">
-                <strong>{{ config('app.name', 'Liba Events') }}</strong>
+                <strong>{{ config('app.name', 'ሐዊረ | Hawire') }}</strong>
                 <small>{{ __('public.app_tagline') }}</small>
             </span>
         </a>
@@ -48,7 +48,7 @@
 
         <footer class="mp-footer">
             <p class="mp-copy">
-                © {{ now()->year }} {{ config('app.name', 'Liba Events') }}
+                © {{ now()->year }} {{ config('app.name', 'ሐዊረ | Hawire') }}
             </p>
         </footer>
     </main>

@@ -51,81 +51,79 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-lg-7 col-12">
-            <div class="card card-outline card-primary">
-                <div class="card-header">
-                    <h3 class="card-title">Events Overview</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus mr-1"></i> New Event
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body table-responsive p-0">
-                    <table class="table table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th style="width:46px;"></th>
-                                <th>Title</th>
-                                <th>Price</th>
-                                <th>Date</th>
-                                <th>Sold</th>
-                                <th>Revenue</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($events as $event)
-                                <tr>
-                                    <td class="py-1">
-                                        @if ($event->photo_path)
-                                            <img src="{{ asset('storage/' . $event->photo_path) }}"
-                                                 alt="{{ $event->title }}"
-                                                 style="width:40px;height:40px;object-fit:cover;border-radius:4px;">
-                                        @else
-                                            <div class="d-flex align-items-center justify-content-center bg-light rounded"
-                                                 style="width:40px;height:40px;">
-                                                <i class="fas fa-image text-muted small"></i>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td class="font-weight-bold align-middle">
-                                        {{ $event->title }}
-                                        @if ($event->description)
-                                            <button type="button"
-                                                    class="btn btn-link btn-sm p-0 ml-1 text-info"
-                                                    data-toggle="modal"
-                                                    data-target="#eventModal"
-                                                    data-title="{{ $event->title }}"
-                                                    data-description="{{ $event->description }}"
-                                                    data-date="@ethdate($event->start_at)"
-                                                    data-price="{{ $event->price }} {{ $event->currency }}"
-                                                    data-photo="{{ $event->photo_path ? asset('storage/'.$event->photo_path) : '' }}"
-                                                    title="View description"
-                                                    style="vertical-align:baseline;">
-                                                <i class="fas fa-info-circle"></i>
-                                            </button>
-                                        @endif
-                                    </td>
-                                    <td class="align-middle"><span class="badge badge-light">{{ $event->price }} {{ $event->currency }}</span></td>
-                                    <td class="align-middle">@ethdate($event->start_at)</td>
-                                    <td class="align-middle"><span class="badge badge-info">{{ $event->tickets_count }}</span></td>
-                                    <td class="align-middle text-success font-weight-bold">{{ number_format($event->tickets_sum_price_paid ?? 0, 2) }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
-                                        No events yet. <a href="{{ route('admin.events.create') }}">Create one</a>.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+    <div class="card card-outline card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Events Overview</h3>
+            <div class="card-tools">
+                <a href="{{ route('admin.events.create') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus mr-1"></i> New Event
+                </a>
             </div>
         </div>
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="width:46px;"></th>
+                        <th>Title</th>
+                        <th>Price</th>
+                        <th>Date</th>
+                        <th>Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($events as $event)
+                        <tr>
+                            <td class="py-1">
+                                @if ($event->photo_path)
+                                    <img src="{{ asset('storage/' . $event->photo_path) }}"
+                                         alt="{{ $event->title }}"
+                                         style="width:40px;height:40px;object-fit:cover;border-radius:4px;">
+                                @else
+                                    <div class="d-flex align-items-center justify-content-center bg-light rounded"
+                                         style="width:40px;height:40px;">
+                                        <i class="fas fa-image text-muted small"></i>
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="font-weight-bold align-middle">
+                                {{ $event->title }}
+                                @if ($event->description)
+                                    <button type="button"
+                                            class="btn btn-link btn-sm p-0 ml-1 text-info"
+                                            data-toggle="modal"
+                                            data-target="#eventModal"
+                                            data-title="{{ $event->title }}"
+                                            data-description="{{ $event->description }}"
+                                            data-date="@ethdate($event->start_at)"
+                                            data-price="{{ $event->price }} {{ $event->currency }}"
+                                            data-photo="{{ $event->photo_path ? asset('storage/'.$event->photo_path) : '' }}"
+                                            title="View description"
+                                            style="vertical-align:baseline;">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                @endif
+                            </td>
+                            <td class="align-middle"><span class="badge badge-light">{{ $event->price }} {{ $event->currency }}</span></td>
+                            <td class="align-middle">@ethdate($event->start_at)</td>
+                            <td class="align-middle"><span class="badge badge-info">{{ $event->tickets_count }}</span></td>
+                            <td class="align-middle text-success font-weight-bold">{{ number_format($event->tickets_sum_price_paid ?? 0, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
+                                No events yet. <a href="{{ route('admin.events.create') }}">Create one</a>.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 
+    <div class="row">
         <div class="col-lg-5 col-12">
             <div class="card card-outline card-success">
                 <div class="card-header">
@@ -176,6 +174,68 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 col-12">
+            <div class="card card-outline card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">Agent sales by event</h3>
+                    <div class="card-tools">
+                        <a href="{{ route('admin.ticket-sales.index') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-list mr-1"></i> All sales
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Event</th>
+                                <th>Agent</th>
+                                <th class="text-center">Tickets</th>
+                                <th class="text-right">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($agentPerformanceByEvent as $eventPerf)
+                                @foreach ($eventPerf->agents as $agentRow)
+                                    <tr>
+                                        @if ($loop->first)
+                                            <td class="align-middle" rowspan="{{ $eventPerf->agents->count() }}">
+                                                <a href="{{ route('admin.ticket-sales.show', $eventPerf->event_id) }}" class="font-weight-bold text-dark">
+                                                    {{ \Illuminate\Support\Str::limit($eventPerf->event_title, 22) }}
+                                                </a>
+                                                <div class="text-muted" style="font-size:.75rem;">
+                                                    @if ($eventPerf->start_at)
+                                                        @ethdate(\Illuminate\Support\Carbon::parse($eventPerf->start_at))
+                                                    @endif
+                                                    · {{ $eventPerf->total_tickets }} sold
+                                                </div>
+                                            </td>
+                                        @endif
+                                        <td class="align-middle">{{ $agentRow->agent_name }}</td>
+                                        <td class="align-middle text-center"><span class="badge badge-info">{{ $agentRow->tickets_count }}</span></td>
+                                        <td class="align-middle text-right text-success font-weight-bold">
+                                            {{ number_format($agentRow->revenue, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        No agent sales on active events yet.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($agentPerformanceByEvent->isNotEmpty())
+                    <div class="card-footer py-2 text-muted small">
+                        Active events only · latest first
+                    </div>
+                @endif
             </div>
         </div>
     </div>

@@ -1,6 +1,6 @@
 {
-    "name": "Liba Events",
-    "short_name": "Events",
+    "name": "ሐዊረ | Hawire",
+    "short_name": "Hawire",
     "description": "Ticket sales and event management",
     "start_url": "/login",
     "scope": "/",

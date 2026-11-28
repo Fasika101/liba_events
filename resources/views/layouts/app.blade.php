@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     @include('partials.mobile-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Liba Events') }}</title>
+    <title>{{ config('app.name', 'ሐዊረ | Hawire') }}</title>
 
     <!-- Inter font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -612,7 +612,7 @@
                      style="max-height:32px;max-width:130px;object-fit:contain;margin-right:8px;">
             @else
                 <i class="fas fa-ticket-alt brand-image mr-2" style="opacity:1;color:var(--accent);"></i>
-                <span class="brand-text">{{ config('app.name', 'Liba Events') }}</span>
+                <span class="brand-text">{{ config('app.name', 'ሐዊረ | Hawire') }}</span>
             @endif
         </a>
 
@@ -758,7 +758,7 @@
     </div>
 
     <footer class="main-footer text-sm">
-        <strong>&copy; {{ date('Y') }} {{ config('app.name', 'Liba Events') }}</strong>
+        <strong>&copy; {{ date('Y') }} {{ config('app.name', 'ሐዊረ | Hawire') }}</strong>
         <span class="float-right d-none d-sm-inline text-muted">Ticket Sales Management</span>
     </footer>
 

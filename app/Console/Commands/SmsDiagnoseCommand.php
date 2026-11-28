@@ -63,7 +63,7 @@ class SmsDiagnoseCommand extends Command
         }
 
         try {
-            $sms->sendTestMessage((string) $phone, 'Liba Events SMS diagnose test');
+            $sms->sendTestMessage((string) $phone, 'Hawire SMS diagnose test');
             $this->info('Test SMS accepted by SMSEthiopia for '.$phone);
         } catch (\Throwable $e) {
             $this->error('Test failed: '.$e->getMessage());

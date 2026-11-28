@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     @include('partials.mobile-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Liba Events') }} — Register Organization</title>
+    <title>{{ config('app.name', 'ሐዊረ | Hawire') }} — Register Organization</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
