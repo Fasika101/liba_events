@@ -200,12 +200,9 @@
 <body class="guest-auth">
     <div class="login-card">
         <div class="login-logo">
-            @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')) || file_exists(public_path('images/logo.jpg')))
-                @php
-                    $ext = file_exists(public_path('images/logo.svg')) ? 'svg'
-                         : (file_exists(public_path('images/logo.png')) ? 'png' : 'jpg');
-                @endphp
-                <img src="{{ asset('images/logo.'.$ext) }}"
+            @php($appLogoUrl = \App\Support\AppBranding::logoUrl())
+            @if($appLogoUrl)
+                <img src="{{ $appLogoUrl }}"
                      alt="{{ config('app.name') }}"
                      style="max-height:72px;max-width:220px;object-fit:contain;margin-bottom:14px;
                             filter:drop-shadow(0 4px 16px rgba(79,110,247,.4));">

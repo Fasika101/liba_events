@@ -21,8 +21,9 @@
 <body class="mp-body{{ $hideTabbar ? ' mp-hide-tabbar' : '' }}">
     <header class="mp-top">
         <a href="{{ route('public.discover') }}" class="mp-brand">
-            @if(file_exists(public_path('images/logo.png')))
-                <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}" class="mp-logo">
+            @php($appLogoUrl = \App\Support\AppBranding::logoUrl())
+            @if($appLogoUrl)
+                <img src="{{ $appLogoUrl }}" alt="{{ config('app.name') }}" class="mp-logo">
             @else
                 <span class="mp-brand-mark" aria-hidden="true"><i class="fas fa-ticket-alt"></i></span>
             @endif

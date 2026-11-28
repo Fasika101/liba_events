@@ -180,7 +180,7 @@
         <div class="col-lg-7 col-12">
             <div class="card card-outline card-primary">
                 <div class="card-header">
-                    <h3 class="card-title">Agent sales by event</h3>
+                    <h3 class="card-title">Sales by event</h3>
                     <div class="card-tools">
                         <a href="{{ route('admin.ticket-sales.index') }}" class="btn btn-primary btn-sm">
                             <i class="fas fa-list mr-1"></i> All sales
@@ -192,7 +192,7 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>Event</th>
-                                <th>Agent</th>
+                                <th>Channel / Agent</th>
                                 <th class="text-center">Tickets</th>
                                 <th class="text-right">Revenue</th>
                             </tr>
@@ -214,7 +214,16 @@
                                                 </div>
                                             </td>
                                         @endif
-                                        <td class="align-middle">{{ $agentRow->agent_name }}</td>
+                                        <td class="align-middle">
+                                            @if (!empty($agentRow->is_mini_app))
+                                                <span class="d-inline-flex align-items-center">
+                                                    <i class="fab fa-telegram-plane text-info mr-1"></i>
+                                                    <strong>Mini App</strong>
+                                                </span>
+                                            @else
+                                                {{ $agentRow->agent_name }}
+                                            @endif
+                                        </td>
                                         <td class="align-middle text-center"><span class="badge badge-info">{{ $agentRow->tickets_count }}</span></td>
                                         <td class="align-middle text-right text-success font-weight-bold">
                                             {{ number_format($agentRow->revenue, 2) }}
@@ -224,7 +233,7 @@
                             @empty
                                 <tr>
                                     <td colspan="4" class="text-center text-muted py-4">
-                                        No agent sales on active events yet.
+                                        No sales on active events yet.
                                     </td>
                                 </tr>
                             @endforelse
@@ -233,7 +242,7 @@
                 </div>
                 @if ($agentPerformanceByEvent->isNotEmpty())
                     <div class="card-footer py-2 text-muted small">
-                        Active events only · latest first
+                        Mini App + agents · active events · latest first
                     </div>
                 @endif
             </div>

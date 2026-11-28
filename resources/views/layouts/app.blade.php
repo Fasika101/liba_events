@@ -590,10 +590,7 @@
 
     {{-- Sidebar --}}
     @php
-        $logoExt = null;
-        if (file_exists(public_path('images/logo.svg')))      $logoExt = 'svg';
-        elseif (file_exists(public_path('images/logo.png')))  $logoExt = 'png';
-        elseif (file_exists(public_path('images/logo.jpg')))  $logoExt = 'jpg';
+        $appLogoUrl = \App\Support\AppBranding::logoUrl();
         $sidebarAvatarUrl = auth()->user()?->avatarUrl();
     @endphp
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
@@ -606,8 +603,8 @@
         @endphp
         <a href="{{ $dash }}"
            class="brand-link px-3 d-flex align-items-center">
-            @if($logoExt)
-                <img src="{{ asset('images/logo.'.$logoExt) }}"
+            @if($appLogoUrl)
+                <img src="{{ $appLogoUrl }}"
                      alt="{{ config('app.name') }}"
                      style="max-height:32px;max-width:130px;object-fit:contain;margin-right:8px;">
             @else
@@ -659,6 +656,7 @@
                             ['super-admin.company-admins.create', 'fa-user-shield', 'Add company admin'],
                             ['super-admin.registration-requests.index', 'fa-user-clock', 'Registrations'],
                             ['super-admin.sms-settings.edit', 'fa-sms', 'SMS settings'],
+                            ['super-admin.branding.edit', 'fa-image', 'App branding'],
                             ['super-admin.bulk-sms.index', 'fa-bullhorn', 'Bulk SMS'],
                             ['super-admin.telegram-broadcast.index', 'fa-paper-plane', 'Telegram Broadcast'],
                             ['super-admin.marketplace-ads.index', 'fa-rectangle-ad', 'Ad placements'],
@@ -670,7 +668,7 @@
                         ] as [$route, $icon, $label])
                             <li class="nav-item">
                                 <a href="{{ route($route) }}"
-                                   class="nav-link {{ request()->routeIs($route) || ($route === 'super-admin.companies.index' && request()->routeIs('super-admin.companies.*')) || ($route === 'super-admin.registration-requests.index' && request()->routeIs('super-admin.registration-requests.*')) || ($route === 'super-admin.sms-settings.edit' && request()->routeIs('super-admin.sms-settings.*')) || ($route === 'super-admin.bulk-sms.index' && request()->routeIs('super-admin.bulk-sms.*')) || ($route === 'super-admin.telegram-broadcast.index' && request()->routeIs('super-admin.telegram-broadcast.*')) || ($route === 'super-admin.marketplace-ads.index' && request()->routeIs('super-admin.marketplace-ads.*')) || ($route === 'super-admin.sms-packages.index' && request()->routeIs('super-admin.sms-packages.*')) || ($route === 'super-admin.premium.purchase-requests' && request()->routeIs('super-admin.premium.*')) || ($route === 'super-admin.accounting.index' && request()->routeIs('super-admin.accounting.*')) || ($route === 'super-admin.error-logs.index' && request()->routeIs('super-admin.error-logs.*')) || ($route === 'super-admin.crm.index' && request()->routeIs('super-admin.crm.*')) ? 'active' : '' }}">
+                                   class="nav-link {{ request()->routeIs($route) || ($route === 'super-admin.companies.index' && request()->routeIs('super-admin.companies.*')) || ($route === 'super-admin.registration-requests.index' && request()->routeIs('super-admin.registration-requests.*')) || ($route === 'super-admin.sms-settings.edit' && request()->routeIs('super-admin.sms-settings.*')) || ($route === 'super-admin.branding.edit' && request()->routeIs('super-admin.branding.*')) || ($route === 'super-admin.bulk-sms.index' && request()->routeIs('super-admin.bulk-sms.*')) || ($route === 'super-admin.telegram-broadcast.index' && request()->routeIs('super-admin.telegram-broadcast.*')) || ($route === 'super-admin.marketplace-ads.index' && request()->routeIs('super-admin.marketplace-ads.*')) || ($route === 'super-admin.sms-packages.index' && request()->routeIs('super-admin.sms-packages.*')) || ($route === 'super-admin.premium.purchase-requests' && request()->routeIs('super-admin.premium.*')) || ($route === 'super-admin.accounting.index' && request()->routeIs('super-admin.accounting.*')) || ($route === 'super-admin.error-logs.index' && request()->routeIs('super-admin.error-logs.*')) || ($route === 'super-admin.crm.index' && request()->routeIs('super-admin.crm.*')) ? 'active' : '' }}">
                                     <i class="nav-icon fas {{ $icon }}"></i>
                                     <p>{{ $label }}</p>
                                 </a>

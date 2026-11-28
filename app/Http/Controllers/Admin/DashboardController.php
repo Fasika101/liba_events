@@ -51,13 +51,19 @@ class DashboardController extends Controller
             'tickets_sum_price_paid' => $agent->tickets_sum_price_paid,
         ]))->sortByDesc('tickets_count')->values();
 
-        $agentPerformanceByEvent = DB::table('tickets')
+        $activeEventTicketQuery = DB::table('tickets')
             ->join('events', 'events.id', '=', 'tickets.event_id')
-            ->join('users', 'users.id', '=', 'tickets.agent_id')
             ->where('events.company_id', $companyId)
             ->where('events.status', 'active')
-            ->whereNull('events.deleted_at')
+            ->whereNull('events.deleted_at');
+
+        $agentRowsByEvent = (clone $activeEventTicketQuery)
+            ->join('users', 'users.id', '=', 'tickets.agent_id')
             ->whereNotNull('tickets.agent_id')
+            ->where(function ($q) {
+                $q->whereNull('tickets.source')
+                    ->orWhere('tickets.source', '!=', 'self');
+            })
             ->groupBy(
                 'events.id',
                 'events.title',
@@ -66,7 +72,6 @@ class DashboardController extends Controller
                 'users.id',
                 'users.name'
             )
-            ->orderByDesc('events.start_at')
             ->orderByDesc(DB::raw('COUNT(*)'))
             ->select([
                 'events.id as event_id',
@@ -79,25 +84,69 @@ class DashboardController extends Controller
                 DB::raw('SUM(tickets.price_paid) as revenue'),
             ])
             ->get()
-            ->groupBy('event_id')
-            ->map(function ($rows) {
-                $first = $rows->first();
+            ->groupBy('event_id');
 
-                return (object) [
-                    'event_id' => $first->event_id,
-                    'event_title' => $first->event_title,
-                    'start_at' => $first->start_at,
-                    'currency' => $first->currency ?: 'ETB',
-                    'total_tickets' => (int) $rows->sum('tickets_count'),
-                    'total_revenue' => (float) $rows->sum('revenue'),
-                    'agents' => $rows->map(fn ($row) => (object) [
-                        'agent_id' => $row->agent_id,
-                        'agent_name' => $row->agent_name,
-                        'tickets_count' => (int) $row->tickets_count,
-                        'revenue' => (float) $row->revenue,
-                    ])->values(),
-                ];
+        $miniAppByEvent = (clone $activeEventTicketQuery)
+            ->where(function ($q) {
+                $q->whereNull('tickets.agent_id')
+                    ->orWhere('tickets.source', 'self');
             })
+            ->groupBy(
+                'events.id',
+                'events.title',
+                'events.start_at',
+                'events.currency'
+            )
+            ->select([
+                'events.id as event_id',
+                'events.title as event_title',
+                'events.start_at',
+                'events.currency',
+                DB::raw('COUNT(*) as tickets_count'),
+                DB::raw('SUM(tickets.price_paid) as revenue'),
+            ])
+            ->get()
+            ->keyBy('event_id');
+
+        $eventIds = $agentRowsByEvent->keys()
+            ->merge($miniAppByEvent->keys())
+            ->unique()
+            ->values();
+
+        $agentPerformanceByEvent = $eventIds->map(function ($eventId) use ($agentRowsByEvent, $miniAppByEvent) {
+            $agentRows = $agentRowsByEvent->get($eventId, collect());
+            $mini = $miniAppByEvent->get($eventId);
+            $meta = $agentRows->first() ?? $mini;
+
+            $sellers = collect();
+            if ($mini && (int) $mini->tickets_count > 0) {
+                $sellers->push((object) [
+                    'agent_id' => null,
+                    'agent_name' => 'Mini App',
+                    'is_mini_app' => true,
+                    'tickets_count' => (int) $mini->tickets_count,
+                    'revenue' => (float) $mini->revenue,
+                ]);
+            }
+
+            $sellers = $sellers->concat($agentRows->map(fn ($row) => (object) [
+                'agent_id' => $row->agent_id,
+                'agent_name' => $row->agent_name,
+                'is_mini_app' => false,
+                'tickets_count' => (int) $row->tickets_count,
+                'revenue' => (float) $row->revenue,
+            ]))->values();
+
+            return (object) [
+                'event_id' => $meta->event_id,
+                'event_title' => $meta->event_title,
+                'start_at' => $meta->start_at,
+                'currency' => $meta->currency ?: 'ETB',
+                'total_tickets' => (int) $sellers->sum('tickets_count'),
+                'total_revenue' => (float) $sellers->sum('revenue'),
+                'agents' => $sellers,
+            ];
+        })
             // Latest events first — keep the dashboard short.
             ->sortByDesc(fn ($event) => $event->start_at)
             ->take(5)

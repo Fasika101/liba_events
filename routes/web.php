@@ -33,6 +33,7 @@ use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardCo
 use App\Http\Controllers\SuperAdmin\RegistrationRequestController as SuperAdminRegistrationRequestController;
 use App\Http\Controllers\SuperAdmin\SmsAccountingController as SuperAdminSmsAccountingController;
 use App\Http\Controllers\SuperAdmin\SmsSettingsController as SuperAdminSmsSettingsController;
+use App\Http\Controllers\SuperAdmin\BrandingSettingsController as SuperAdminBrandingSettingsController;
 use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -120,6 +121,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/sms-settings', [SuperAdminSmsSettingsController::class, 'edit'])->name('sms-settings.edit');
         Route::put('/sms-settings', [SuperAdminSmsSettingsController::class, 'update'])->name('sms-settings.update');
         Route::post('/sms-settings/test', [SuperAdminSmsSettingsController::class, 'test'])->name('sms-settings.test');
+
+        Route::get('/branding', [SuperAdminBrandingSettingsController::class, 'edit'])->name('branding.edit');
+        Route::put('/branding', [SuperAdminBrandingSettingsController::class, 'update'])->name('branding.update');
+        Route::delete('/branding', [SuperAdminBrandingSettingsController::class, 'destroy'])->name('branding.destroy');
 
         Route::get('/bulk-sms', [SuperAdminBulkSmsController::class, 'index'])->name('bulk-sms.index');
         Route::post('/bulk-sms/send', [SuperAdminBulkSmsController::class, 'send'])->name('bulk-sms.send');
