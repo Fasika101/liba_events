@@ -110,10 +110,7 @@
                                             <h6 class="card-title font-weight-bold mb-1">{{ $event->title }}</h6>
                                             <p class="card-text text-muted small mb-2">
                                                 <i class="fas fa-calendar mr-1"></i>
-                                                @ethdate($event->start_at)
-                                                @if($event->end_at && $event->end_at->ne($event->start_at))
-                                                    — @ethdate($event->end_at)
-                                                @endif
+                                                @ethdate($event->heldAt())
                                             </p>
                                             <p class="card-text mb-2">
                                                 <span class="badge badge-success" style="font-size:.85rem;">

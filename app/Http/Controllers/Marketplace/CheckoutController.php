@@ -150,6 +150,10 @@ class CheckoutController extends Controller
             return back()->withErrors(['checkout' => __('public.event_expired')])->withInput();
         }
 
+        if ($event->isSalesNotYetOpen()) {
+            return back()->withErrors(['checkout' => __('public.sales_not_open')])->withInput();
+        }
+
         // Normalize phone: UI sends 9 local digits; we store +251XXXXXXXXX
         $local = preg_replace('/\D+/', '', (string) $request->input('buyer_phone_local', ''));
         if (strlen($local) === 9) {

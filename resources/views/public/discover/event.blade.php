@@ -39,7 +39,7 @@
             <div class="mp-event-facts">
                 <div>
                     <span class="mp-fact-label">{{ __('public.when') }}</span>
-                    <span class="mp-fact-value">{{ optional($event->start_at)->format('l, M j, Y · g:i A') }}</span>
+                    <span class="mp-fact-value">{{ \App\Helpers\EthiopianCalendar::format($event->heldAt(), app()->getLocale() === 'am') }}</span>
                 </div>
                 <div>
                     <span class="mp-fact-label">{{ __('public.price') }}</span>
@@ -50,6 +50,21 @@
                     </span>
                 </div>
             </div>
+            @if($event->shouldShowSalesClosingCountdown())
+                @php $daysLeft = $event->daysUntilSalesClose(); @endphp
+                <div class="mp-sales-countdown {{ $daysLeft === 0 ? 'is-urgent' : '' }}" role="status">
+                    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                    <span>
+                        @if($daysLeft === 0)
+                            {{ __('public.sales_closing_today') }}
+                        @elseif($daysLeft === 1)
+                            {{ __('public.sales_closing_one') }}
+                        @else
+                            {{ __('public.sales_closing_days', ['days' => $daysLeft]) }}
+                        @endif
+                    </span>
+                </div>
+            @endif
             @if($event->description)
                 <div class="mp-event-about">
                     <h3 class="mp-section-title">{{ __('public.about_event') }}</h3>
@@ -67,6 +82,8 @@
 
     @if($event->isExpired())
         <div class="mp-empty mp-empty-expired">{{ __('public.event_expired') }}</div>
+    @elseif($event->isSalesNotYetOpen())
+        <div class="mp-empty">{{ __('public.sales_not_open') }}</div>
     @elseif($accounts->isEmpty())
         <div class="mp-empty">Payment accounts are not set for this organization yet.</div>
     @elseif($event->is_full)

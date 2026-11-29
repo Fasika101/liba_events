@@ -88,11 +88,23 @@
                     @if($photo)
                         <img class="mp-card-media-img" src="{{ $photo }}" alt="{{ $event->title }}" loading="lazy" decoding="async">
                     @endif
+                    @if($event->shouldShowSalesClosingCountdown())
+                        @php $daysLeft = $event->daysUntilSalesClose(); @endphp
+                        <span class="mp-sales-ribbon {{ $daysLeft === 0 ? 'is-urgent' : '' }}">
+                            @if($daysLeft === 0)
+                                {{ __('public.sales_closing_today') }}
+                            @elseif($daysLeft === 1)
+                                {{ __('public.sales_closing_one') }}
+                            @else
+                                {{ __('public.sales_closing_days', ['days' => $daysLeft]) }}
+                            @endif
+                        </span>
+                    @endif
                 </div>
                 <div class="mp-card-body">
                     <div class="mp-kicker">{{ $event->company?->name }}</div>
                     <h2>{{ $event->title }}</h2>
-                    <p class="mp-meta">{{ optional($event->start_at)->timezone(config('app.timezone'))->format('D, M j · g:i A') }}</p>
+                    <p class="mp-meta">{{ \App\Helpers\EthiopianCalendar::format($event->heldAt(), app()->getLocale() === 'am') }}</p>
                     <div class="mp-row">
                         <span class="mp-price">
                             @if($price <= 0)

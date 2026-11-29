@@ -580,6 +580,54 @@ a { color: inherit; text-decoration: none; }
     backdrop-filter: blur(8px);
 }
 
+.mp-sales-ribbon {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    max-width: calc(100% - 24px);
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(180, 83, 9, 0.88);
+    border: 1px solid rgba(253, 186, 116, 0.45);
+    color: #fff7ed;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    backdrop-filter: blur(8px);
+}
+
+.mp-sales-ribbon.is-urgent {
+    background: rgba(185, 28, 28, 0.9);
+    border-color: rgba(252, 165, 165, 0.5);
+    color: #fef2f2;
+}
+
+.mp-sales-countdown {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(180, 83, 9, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.mp-sales-countdown.is-urgent {
+    background: rgba(185, 28, 28, 0.18);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fecaca;
+}
+
+.mp-sales-countdown i {
+    opacity: 0.9;
+}
+
 .mp-card.is-expired {
     opacity: 0.78;
 }

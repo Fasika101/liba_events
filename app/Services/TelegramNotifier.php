@@ -76,7 +76,9 @@ class TelegramNotifier
                 foreach ($attendees as $attendee) {
                     $locale = $attendee->locale ?: 'en';
                     $org = $event->company?->name ?? '';
-                    $when = $event->start_at?->timezone(config('app.timezone'))->format('M j, Y g:i A') ?? '';
+                    $when = $event->heldAt()
+                        ? \App\Helpers\EthiopianCalendar::format($event->heldAt(), $locale === 'am')
+                        : '';
 
                     $text = $locale === 'am'
                         ? "🎉 አዲስ ዝግጅት!\n\n<b>{$event->title}</b>\n{$org}\n{$when}\n\n{$url}"

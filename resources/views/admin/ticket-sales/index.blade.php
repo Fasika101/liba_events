@@ -217,7 +217,7 @@
                             </td>
                             <td data-label="Date">
                                 <div class="ts-meta">
-                                    <i class="fas fa-calendar-alt mr-1"></i>@ethdate($event->start_at)
+                                    <i class="fas fa-calendar-alt mr-1"></i>@ethdate($event->heldAt())
                                 </div>
                             </td>
                             <td data-label="Status">

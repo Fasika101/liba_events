@@ -35,7 +35,7 @@
                     <tr>
                         <th style="width:60px;"></th>
                         <th>Title</th>
-                        <th>Date</th>
+                        <th>Event day</th>
                         <th>Price</th>
                         <th>Status</th>
                         <th>Sold</th>
@@ -68,7 +68,7 @@
                                             data-target="#eventModal"
                                             data-title="{{ $event->title }}"
                                             data-description="{{ $event->description }}"
-                                            data-date="@ethdate($event->start_at)"
+                                            data-date="@ethdate($event->heldAt())"
                                             data-price="{{ $event->price }} {{ $event->currency }}"
                                             data-photo="{{ $event->photo_path ? asset('storage/'.$event->photo_path) : '' }}"
                                             title="View description"
@@ -77,7 +77,7 @@
                                     </button>
                                 @endif
                             </td>
-                            <td class="align-middle">@ethdate($event->start_at)</td>
+                            <td class="align-middle">@ethdate($event->heldAt())</td>
                             <td class="align-middle">{{ $event->price }} {{ $event->currency }}</td>
                             <td class="align-middle">
                                 <span class="badge badge-{{ $event->status === 'active' ? 'success' : ($event->status === 'draft' ? 'secondary' : 'dark') }}">

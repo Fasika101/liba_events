@@ -84,7 +84,7 @@
                         <div class="checkin-event-info">
                             <div class="checkin-event-title" title="{{ $event->title }}">{{ $shortTitle }}</div>
                             <div class="text-muted small">
-                                <i class="fas fa-calendar mr-1"></i>@ethdate($event->start_at)
+                                <i class="fas fa-calendar mr-1"></i>@ethdate($event->heldAt())
                             </div>
                             <div class="mt-1" style="max-width:260px;">
                                 <div class="progress" style="height:6px;border-radius:3px;">

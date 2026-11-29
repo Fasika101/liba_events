@@ -26,7 +26,7 @@ class DiscoverController extends Controller
                         ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"));
                 });
             })
-            ->orderBy('start_at')
+            ->orderByRaw('COALESCE(held_at, end_at, start_at)')
             ->simplePaginate(12)
             ->withQueryString();
 

@@ -21,6 +21,7 @@ class Event extends Model
         'currency',
         'start_at',
         'end_at',
+        'held_at',
         'capacity',
         'status',
         'photo_path',
@@ -31,6 +32,7 @@ class Event extends Model
         'capacity' => 'integer',
         'start_at' => 'datetime',
         'end_at'   => 'datetime',
+        'held_at'  => 'datetime',
     ];
 
     /**
@@ -50,15 +52,81 @@ class Event extends Model
     }
 
     /**
-     * Expired when end_at has passed, or (no end_at) the start day is fully behind us.
+     * Actual gathering / event day shown to the public and printed on tickets.
+     * Falls back for older rows that only had a sales window.
+     */
+    public function heldAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->held_at ?? $this->end_at ?? $this->start_at;
+    }
+
+    /**
+     * Last calendar day tickets may be sold online (end of that day).
+     */
+    public function salesClosesAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->end_at ?? $this->start_at;
+    }
+
+    /**
+     * Ticket sales have closed (past the end of the last selling day).
      */
     public function isExpired(): bool
     {
-        if ($this->end_at) {
-            return $this->end_at->isPast();
+        $closes = $this->salesClosesAt();
+
+        return $closes !== null && $closes->copy()->endOfDay()->isPast();
+    }
+
+    /**
+     * Online sales window has not started yet (before first selling day).
+     */
+    public function isSalesNotYetOpen(): bool
+    {
+        if (! $this->start_at || $this->isExpired()) {
+            return false;
         }
 
-        return $this->start_at && $this->start_at->copy()->endOfDay()->isPast();
+        return now()->lt($this->start_at->copy()->startOfDay());
+    }
+
+    /**
+     * Tickets can be purchased online right now.
+     */
+    public function isSalesOpen(): bool
+    {
+        return $this->status === 'active'
+            && ! $this->isExpired()
+            && ! $this->isSalesNotYetOpen();
+    }
+
+    /**
+     * Whole days remaining until sales close (0 = last day).
+     */
+    public function daysUntilSalesClose(): ?int
+    {
+        $closes = $this->salesClosesAt();
+        if ($closes === null || $this->isExpired()) {
+            return null;
+        }
+
+        $days = (int) now()->startOfDay()->diffInDays($closes->copy()->startOfDay(), false);
+
+        return max(0, $days);
+    }
+
+    /**
+     * Show Mini App urgency when 5 or fewer days remain in the sales window.
+     */
+    public function shouldShowSalesClosingCountdown(): bool
+    {
+        if (! $this->isSalesOpen()) {
+            return false;
+        }
+
+        $days = $this->daysUntilSalesClose();
+
+        return $days !== null && $days <= 5;
     }
 
     public function company(): BelongsTo

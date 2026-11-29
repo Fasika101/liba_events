@@ -43,7 +43,7 @@
                             <h3 style="margin:0;">{{ $event->title }}</h3>
                             <span class="mp-badge mp-badge-expired">{{ __('public.expired') }}</span>
                         </div>
-                        <p class="mp-meta">{{ optional($event->start_at)->format('D, M j · g:i A') }}</p>
+                        <p class="mp-meta">{{ \App\Helpers\EthiopianCalendar::format($event->heldAt(), app()->getLocale() === 'am') }}</p>
                         <p class="mp-meta" style="margin:0;color:#cbd5e1;">{{ __('public.event_expired') }}</p>
                     </div>
                 </div>
@@ -53,10 +53,22 @@
                         @if($photo)
                             <img class="mp-card-media-img" src="{{ $photo }}" alt="{{ $event->title }}" loading="lazy" decoding="async">
                         @endif
+                        @if($event->shouldShowSalesClosingCountdown())
+                            @php $daysLeft = $event->daysUntilSalesClose(); @endphp
+                            <span class="mp-sales-ribbon {{ $daysLeft === 0 ? 'is-urgent' : '' }}">
+                                @if($daysLeft === 0)
+                                    {{ __('public.sales_closing_today') }}
+                                @elseif($daysLeft === 1)
+                                    {{ __('public.sales_closing_one') }}
+                                @else
+                                    {{ __('public.sales_closing_days', ['days' => $daysLeft]) }}
+                                @endif
+                            </span>
+                        @endif
                     </div>
                     <div class="mp-card-body">
                         <h3>{{ $event->title }}</h3>
-                        <p class="mp-meta">{{ optional($event->start_at)->format('D, M j · g:i A') }}</p>
+                        <p class="mp-meta">{{ \App\Helpers\EthiopianCalendar::format($event->heldAt(), app()->getLocale() === 'am') }}</p>
                         <div class="mp-price">
                             @if((float)$event->price <= 0) {{ __('public.free') }}
                             @else {{ number_format($event->price, 2) }} {{ $event->currency }}

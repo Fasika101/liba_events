@@ -1,6 +1,6 @@
 @php
     $ev = $ticket->event;
-    $primary = $ev ? ($ev->end_at ?? $ev->start_at) : null;
+    $primary = $ev?->heldAt();
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -24,7 +24,7 @@
         <div class="code">{{ $ticket->ticket_code }}</div>
         @if ($primary)
             <p class="muted" style="margin:8px 0 0;">
-                <strong>Date on ticket:</strong> {{ \App\Helpers\EthiopianCalendar::format($primary) }}
+                <strong>Event day:</strong> {{ \App\Helpers\EthiopianCalendar::format($primary) }}
             </p>
         @endif
         <p class="muted" style="margin:8px 0 0;">

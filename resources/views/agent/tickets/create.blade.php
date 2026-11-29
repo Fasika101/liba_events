@@ -46,12 +46,10 @@
                                 $e->id => [
                                     'title'       => $e->title,
                                     'photo'       => $e->photo_path ? asset('storage/'.$e->photo_path) : null,
-                                    'date'        => ($e->end_at ?? $e->start_at)
-                                        ? \App\Helpers\EthiopianCalendar::format($e->end_at ?? $e->start_at)
+                                    'date'        => $e->heldAt()
+                                        ? \App\Helpers\EthiopianCalendar::format($e->heldAt())
                                         : null,
-                                    'date_starts' => ($e->end_at && $e->start_at && $e->end_at->ne($e->start_at))
-                                        ? \App\Helpers\EthiopianCalendar::format($e->start_at)
-                                        : null,
+                                    'date_starts' => null,
                                     'price'       => (string) $e->price,
                                     'price_label' => $e->price . ' ' . $e->currency,
                                     'currency'    => $e->currency,

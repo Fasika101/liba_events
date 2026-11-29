@@ -38,6 +38,10 @@ class TicketOrderService
             throw new RuntimeException('This event has ended. Registration is closed.');
         }
 
+        if ($event->isSalesNotYetOpen()) {
+            throw new RuntimeException('Online ticket sales have not opened yet for this event.');
+        }
+
         if ($company->bankAccounts()->where('is_active', true)->count() < 1) {
             throw new RuntimeException('This organization has not added payment accounts yet.');
         }

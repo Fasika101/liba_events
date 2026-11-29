@@ -96,7 +96,7 @@
                                             data-target="#eventModal"
                                             data-title="{{ $event->title }}"
                                             data-description="{{ $event->description }}"
-                                            data-date="@ethdate($event->start_at)"
+                                            data-date="@ethdate($event->heldAt())"
                                             data-price="{{ $event->price }} {{ $event->currency }}"
                                             data-photo="{{ $event->photo_path ? asset('storage/'.$event->photo_path) : '' }}"
                                             title="View description"
@@ -106,7 +106,7 @@
                                 @endif
                             </td>
                             <td class="align-middle"><span class="badge badge-light">{{ $event->price }} {{ $event->currency }}</span></td>
-                            <td class="align-middle">@ethdate($event->start_at)</td>
+                            <td class="align-middle">@ethdate($event->heldAt())</td>
                             <td class="align-middle"><span class="badge badge-info">{{ $event->tickets_count }}</span></td>
                             <td class="align-middle text-success font-weight-bold">{{ number_format($event->tickets_sum_price_paid ?? 0, 2) }}</td>
                         </tr>

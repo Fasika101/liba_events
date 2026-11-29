@@ -74,7 +74,7 @@ class EventBuyersExport implements FromArray, WithColumnWidths, WithEvents, With
         $rows[] = array_merge([$this->event->description ?? ''], $pad);
 
         // Row 4 – Summary stats
-        $date    = $this->event->start_at ? $this->event->start_at->format('d M Y') : '—';
+        $date    = $this->event->heldAt() ? $this->event->heldAt()->format('d M Y') : '—';
         $count   = $this->tickets->count();
         $revenue = number_format((float) $this->tickets->sum('price_paid'), 2)
                    . ' ' . ($this->event->currency ?? '');

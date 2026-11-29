@@ -6,9 +6,13 @@
 
     $startCarbon = filled(old('start_at')) ? Carbon::parse(old('start_at')) : $event->start_at;
     $endCarbon = filled(old('end_at')) ? Carbon::parse(old('end_at')) : $event->end_at;
+    $heldCarbon = filled(old('held_at'))
+        ? Carbon::parse(old('held_at'))
+        : ($event->held_at ?? $event->end_at ?? $event->start_at);
 
     $ethStart = $startCarbon ? EthiopianCalendar::toEthiopian($startCarbon->copy()->startOfDay()) : null;
     $ethEnd = $endCarbon ? EthiopianCalendar::toEthiopian($endCarbon->copy()->startOfDay()) : null;
+    $ethHeld = $heldCarbon ? EthiopianCalendar::toEthiopian($heldCarbon->copy()->startOfDay()) : null;
 
     $ethYears  = range(2010, 2030);
     $ethMonths = EthiopianCalendar::MONTHS_EN;
@@ -45,21 +49,18 @@
 <div class="card card-outline card-warning mb-3">
     <div class="card-header py-2 bg-light">
         <h6 class="mb-0 font-weight-bold text-dark">
-            <i class="fas fa-calendar-check mr-2 text-warning"></i> Ticket sales window &amp; ticket date <span class="text-danger">*</span>
+            <i class="fas fa-calendar-check mr-2 text-warning"></i> Ticket sales window <span class="text-danger">*</span>
         </h6>
         <small class="text-muted d-block mt-1 mb-0 font-weight-normal">
-            <strong class="text-dark">Start</strong> is when agents may begin selling tickets.
-            <strong class="text-dark">End</strong> is the last day tickets can be sold; that same date appears in bold on the printed ticket.
-            The last day must not be before the sales-open day.
+            These days control when tickets are available online in the Mini App.
+            They are <strong>not</strong> shown to buyers as the event day.
         </small>
     </div>
     <div class="card-body py-3">
 
-        {{-- Ticket sales open (maps to DB start_at) --}}
         <label class="font-weight-bold">
-            Ticket sales open (first selling day)
+            Sales open (first day tickets available online)
             <span class="text-danger">*</span>
-            <small class="text-muted font-weight-normal">— agents can sell tickets on and after this day</small>
         </label>
         @error('start_at') <div class="text-danger small mb-1">{{ $message }}</div> @enderror
         <div class="form-row align-items-end mb-1">
@@ -104,11 +105,10 @@
 
         <hr class="my-3">
 
-        {{-- Last day of sales + date on ticket (maps to DB end_at) --}}
         <label class="font-weight-bold mt-1">
-            Last day of ticket sales (date shown on ticket)
+            Sales close (last day tickets available online)
             <span class="text-danger">*</span>
-            <small class="text-muted font-weight-normal">— must be the same day or after sales open</small>
+            <small class="text-muted font-weight-normal">— Mini App shows a countdown in the last 5 days</small>
         </label>
         @error('end_at') <div class="text-danger small mb-1">{{ $message }}</div> @enderror
         <div class="form-row align-items-end mb-1">
@@ -150,7 +150,63 @@
         </div>
         <input type="hidden" name="end_at" id="end_at_hidden"
                value="{{ old('end_at', optional($event->end_at)->format('Y-m-d')) }}">
+    </div>
+</div>
 
+<div class="card card-outline card-primary mb-3">
+    <div class="card-header py-2 bg-light">
+        <h6 class="mb-0 font-weight-bold text-dark">
+            <i class="fas fa-star mr-2 text-primary"></i> Actual event day <span class="text-danger">*</span>
+        </h6>
+        <small class="text-muted d-block mt-1 mb-0 font-weight-normal">
+            This is the gathering day people see in the Mini App and the date printed on the ticket.
+        </small>
+    </div>
+    <div class="card-body py-3">
+        <label class="font-weight-bold">
+            Event day (shown publicly &amp; on ticket)
+            <span class="text-danger">*</span>
+        </label>
+        @error('held_at') <div class="text-danger small mb-1">{{ $message }}</div> @enderror
+        <div class="form-row align-items-end mb-1">
+            <div class="form-group col-3 col-md-2 mb-2">
+                <label class="small text-muted">Day</label>
+                <select id="eth_day_held" class="form-control form-control-sm" onchange="ethConvert('held')">
+                    <option value="">Day</option>
+                    @for ($d = 1; $d <= 30; $d++)
+                        <option value="{{ $d }}" @selected(($ethHeld['day'] ?? '') == $d)>{{ $d }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div class="form-group col-5 col-md-4 mb-2">
+                <label class="small text-muted">Month</label>
+                <select id="eth_month_held" class="form-control form-control-sm" onchange="ethConvert('held')">
+                    <option value="">Month</option>
+                    @foreach ($ethMonths as $num => $name)
+                        <option value="{{ $num }}" @selected(($ethHeld['month'] ?? '') == $num)>
+                            {{ $num }}. {{ $name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group col-4 col-md-3 mb-2">
+                <label class="small text-muted">Year (E.C.)</label>
+                <select id="eth_year_held" class="form-control form-control-sm" onchange="ethConvert('held')">
+                    <option value="">Year</option>
+                    @foreach ($ethYears as $y)
+                        <option value="{{ $y }}" @selected(($ethHeld['year'] ?? '') == $y)>{{ $y }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 col-md-3 mb-2 text-muted small d-flex align-items-center" style="margin-top:-4px">
+                <i class="fas fa-exchange-alt mr-1 text-primary"></i>
+                <span id="greg_held_preview" class="font-italic">
+                    {{ $ethHeld && $heldCarbon ? '= ' . $heldCarbon->format('M d, Y') . ' G.C.' : '' }}
+                </span>
+            </div>
+        </div>
+        <input type="hidden" name="held_at" id="held_at_hidden"
+               value="{{ old('held_at', optional($event->held_at ?? $event->end_at ?? $event->start_at)->format('Y-m-d')) }}">
     </div>
 </div>
 
@@ -263,7 +319,11 @@ function jdnToGreg(jdn) {
 
 var GREG_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-var ETH_HIDDEN_IDS = { start: 'start_at_hidden', end: 'end_at_hidden' };
+var ETH_HIDDEN_IDS = {
+    start: 'start_at_hidden',
+    end: 'end_at_hidden',
+    held: 'held_at_hidden'
+};
 
 function ethConvert(prefix) {
     var d = parseInt(document.getElementById('eth_day_'   + prefix).value);
@@ -294,9 +354,8 @@ function ethConvert(prefix) {
     previewEl.textContent = '= ' + GREG_MONTHS[greg.month - 1] + ' ' + greg.day + ', ' + greg.year + ' G.C.';
 }
 
-/* Keep hidden Gregorian fields in sync with prefilled Ethiopian dropdowns */
 window.addEventListener('DOMContentLoaded', function () {
-    ['start', 'end'].forEach(function (p) {
+    ['start', 'end', 'held'].forEach(function (p) {
         var daySel = document.getElementById('eth_day_' + p);
         if (daySel && daySel.value) {
             ethConvert(p);
@@ -304,7 +363,6 @@ window.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-/* ── Photo preview ── */
 document.getElementById('photoInput').addEventListener('change', function () {
     this.nextElementSibling.textContent = this.files[0] ? this.files[0].name : 'Choose image…';
 });

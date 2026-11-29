@@ -47,7 +47,7 @@
                 <div class="col px-4 py-3">
                     <h4 class="font-weight-bold mb-1">{{ $event->title }}</h4>
                     <div class="text-muted small mb-2">
-                        <i class="fas fa-calendar mr-1"></i>@ethdate($event->start_at)
+                        <i class="fas fa-calendar mr-1"></i>@ethdate($event->heldAt())
                         &nbsp;·&nbsp;
                         <i class="fas fa-tag mr-1"></i>{{ $event->price }} {{ $event->currency }} per ticket
                         @if($event->capacity > 0)

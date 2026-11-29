@@ -253,22 +253,17 @@
                 {{-- Event info --}}
                 <div class="row mb-3">
                     <div class="col-sm-6 mb-3">
-                        <div class="info-label"><i class="fas fa-calendar mr-1"></i> Date on ticket</div>
+                        <div class="info-label"><i class="fas fa-calendar mr-1"></i> Event day</div>
                         <div class="info-value">
                             @if ($ticket->event)
                                 @php
                                     $ev = $ticket->event;
-                                    $primary = $ev->end_at ?? $ev->start_at;
+                                    $primary = $ev->heldAt();
                                 @endphp
                                 @if ($primary)
                                     <strong class="d-block" style="font-size:1.1rem;letter-spacing:.01em;">
                                         {{ \App\Helpers\EthiopianCalendar::format($primary) }}
                                     </strong>
-                                    @if ($ev->end_at && $ev->start_at && $ev->end_at->ne($ev->start_at))
-                                        <span class="text-muted small d-block mt-1">
-                                            Ticket sales from {{ \App\Helpers\EthiopianCalendar::format($ev->start_at) }}
-                                        </span>
-                                    @endif
                                 @else
                                     —
                                 @endif

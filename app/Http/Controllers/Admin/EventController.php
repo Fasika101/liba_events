@@ -113,12 +113,14 @@ class EventController extends Controller
                 'currency' => ['required', 'string', 'size:3'],
                 'start_at' => ['required', 'date'],
                 'end_at' => ['required', 'date', 'after_or_equal:start_at'],
+                'held_at' => ['required', 'date', 'after_or_equal:start_at'],
                 'capacity' => ['nullable', 'integer', 'min:1'],
                 'status' => ['required', 'string', 'in:active,draft,archived'],
                 'photo' => ['nullable', 'image', 'max:2048'],
             ],
             [
-                'end_at.after_or_equal' => 'The last day ticket sales must be on or after the first day ticket sales open.',
+                'end_at.after_or_equal' => 'The last day of online ticket sales must be on or after the first selling day.',
+                'held_at.after_or_equal' => 'The actual event day must be on or after the first selling day.',
             ]
         );
 
