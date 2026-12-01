@@ -83,6 +83,11 @@
                                 <span class="badge badge-{{ $event->status === 'active' ? 'success' : ($event->status === 'draft' ? 'secondary' : 'dark') }}">
                                     {{ ucfirst($event->status) }}
                                 </span>
+                                @if ($event->isAgentsOnly())
+                                    <span class="badge badge-warning ml-1" title="Hidden from Mini App">Agents only</span>
+                                @else
+                                    <span class="badge badge-info ml-1" title="Listed on Mini App">Public</span>
+                                @endif
                             </td>
                             <td class="align-middle">{{ $event->tickets_count }}</td>
                             <td class="align-middle">{{ number_format($event->tickets_sum_price_paid ?? 0, 2) }}</td>

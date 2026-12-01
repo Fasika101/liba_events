@@ -15,6 +15,7 @@ return [
     'expired' => 'ጊዜው አልፏል',
     'event_expired' => 'ለዚህ ዝግጅት የትኬት ሽያጭ ተዘግቷል።',
     'sales_not_open' => 'ለዚህ ዝግጅት የመስመር ላይ የትኬት ሽያጭ ገና አልተከፈተም።',
+    'agents_only' => 'ይህ ዝግጅት በወኪሎች ብቻ ይገኛል።',
     'sales_closing_today' => 'ትኬት ለመግዛት የመጨረሻ ቀን!',
     'sales_closing_days' => 'የትኬት ሽያጭ በ :days ቀናት ውስጥ ይዘጋል',
     'sales_closing_one' => 'የትኬት ሽያጭ ነገ ይዘጋል',

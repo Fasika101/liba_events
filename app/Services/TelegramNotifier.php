@@ -60,7 +60,7 @@ class TelegramNotifier
     public function notifyNewEvent(Event $event): int
     {
         $event->loadMissing('company');
-        if (! $event->company || ! $event->company->isPremium() || $event->status !== 'active') {
+        if (! $event->company || ! $event->company->isPremium() || $event->status !== 'active' || ! $event->is_public) {
             return 0;
         }
 

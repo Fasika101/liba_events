@@ -51,7 +51,7 @@ class EventController extends Controller
 
         $event = Event::create($data);
 
-        if (($data['status'] ?? '') === 'active') {
+        if (($data['status'] ?? '') === 'active' && ($data['is_public'] ?? true)) {
             \App\Jobs\NotifyAttendeesOfNewEvent::dispatch($event->id);
         }
 
@@ -116,6 +116,7 @@ class EventController extends Controller
                 'held_at' => ['required', 'date', 'after_or_equal:start_at'],
                 'capacity' => ['nullable', 'integer', 'min:1'],
                 'status' => ['required', 'string', 'in:active,draft,archived'],
+                'is_public' => ['required', 'boolean'],
                 'photo' => ['nullable', 'image', 'max:2048'],
             ],
             [
@@ -125,6 +126,7 @@ class EventController extends Controller
         );
 
         $data['currency'] = Str::upper($data['currency']);
+        $data['is_public'] = $request->boolean('is_public');
 
         return $data;
     }

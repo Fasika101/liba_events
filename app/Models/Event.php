@@ -24,15 +24,17 @@ class Event extends Model
         'held_at',
         'capacity',
         'status',
+        'is_public',
         'photo_path',
     ];
 
     protected $casts = [
-        'price'    => 'decimal:2',
-        'capacity' => 'integer',
-        'start_at' => 'datetime',
-        'end_at'   => 'datetime',
-        'held_at'  => 'datetime',
+        'price'     => 'decimal:2',
+        'capacity'  => 'integer',
+        'start_at'  => 'datetime',
+        'end_at'    => 'datetime',
+        'held_at'   => 'datetime',
+        'is_public' => 'boolean',
     ];
 
     /**
@@ -91,13 +93,30 @@ class Event extends Model
     }
 
     /**
-     * Tickets can be purchased online right now.
+     * Agents-only events are hidden from Mini App / online purchase.
+     * Agents can still sell them from the agent portal.
+     */
+    public function isAgentsOnly(): bool
+    {
+        return ! (bool) $this->is_public;
+    }
+
+    /**
+     * Sales window is open (dates + active). Does not consider public visibility.
      */
     public function isSalesOpen(): bool
     {
         return $this->status === 'active'
             && ! $this->isExpired()
             && ! $this->isSalesNotYetOpen();
+    }
+
+    /**
+     * Tickets can be purchased online in the Mini App right now.
+     */
+    public function isAvailableOnline(): bool
+    {
+        return (bool) $this->is_public && $this->isSalesOpen();
     }
 
     /**
@@ -120,7 +139,7 @@ class Event extends Model
      */
     public function shouldShowSalesClosingCountdown(): bool
     {
-        if (! $this->isSalesOpen()) {
+        if (! $this->isAvailableOnline()) {
             return false;
         }
 
@@ -147,6 +166,7 @@ class Event extends Model
     public function scopePubliclyListed($query)
     {
         return $query->where('status', 'active')
+            ->where('is_public', true)
             ->whereHas('company', fn ($q) => $q->publicMarketplace());
     }
 

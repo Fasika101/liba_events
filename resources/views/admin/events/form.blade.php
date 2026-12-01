@@ -231,6 +231,21 @@
         </select>
         @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
+
+    <div class="form-group col-md-4">
+        <label class="font-weight-bold">Who can sell <span class="text-danger">*</span></label>
+        @php
+            $visibility = old('is_public', $event->exists ? ($event->is_public ? '1' : '0') : '1');
+        @endphp
+        <select name="is_public" class="form-control @error('is_public') is-invalid @enderror">
+            <option value="1" @selected((string) $visibility === '1')>Public — Mini App + agents</option>
+            <option value="0" @selected((string) $visibility === '0')>Agents only — not online</option>
+        </select>
+        <small class="form-text text-muted">
+            Agents only hides the event from the Mini App. Agents can still sell tickets.
+        </small>
+        @error('is_public') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
 </div>
 
 <div class="form-group">

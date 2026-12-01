@@ -45,7 +45,7 @@ class DiscoverController extends Controller
             ->publicMarketplace()
             ->with('primaryAdmin')
             ->withCount([
-                'events as active_events_count' => fn ($query) => $query->where('status', 'active'),
+                'events as active_events_count' => fn ($query) => $query->where('status', 'active')->where('is_public', true),
             ])
             ->when($q !== '', fn ($query) => $query->where('name', 'like', "%{$q}%"))
             ->orderBy('name')
@@ -65,6 +65,7 @@ class DiscoverController extends Controller
             ->withCount('tickets')
             ->where('company_id', $company->id)
             ->where('status', 'active')
+            ->where('is_public', true)
             ->orderByDesc('start_at')
             ->get();
 
@@ -76,7 +77,13 @@ class DiscoverController extends Controller
         $event->load(['company.bankAccounts' => fn ($q) => $q->where('is_active', true)])
             ->loadCount('tickets');
 
-        if (! $event->company || ! $event->company->isPremium() || $event->company->isSuspended() || $event->status !== 'active') {
+        if (
+            ! $event->company
+            || ! $event->company->isPremium()
+            || $event->company->isSuspended()
+            || $event->status !== 'active'
+            || ! $event->is_public
+        ) {
             abort(404);
         }
 

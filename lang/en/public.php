@@ -15,6 +15,7 @@ return [
     'expired' => 'Expired',
     'event_expired' => 'Ticket sales have closed for this event.',
     'sales_not_open' => 'Online ticket sales have not opened yet for this event.',
+    'agents_only' => 'This event is only available through agents.',
     'sales_closing_today' => 'Last day to buy tickets!',
     'sales_closing_days' => 'Ticket sales close in :days days',
     'sales_closing_one' => 'Ticket sales close tomorrow',

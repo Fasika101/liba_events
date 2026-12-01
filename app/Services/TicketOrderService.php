@@ -30,6 +30,10 @@ class TicketOrderService
             throw new RuntimeException('This event is not open for purchase.');
         }
 
+        if (! $event->is_public) {
+            throw new RuntimeException('This event is only available through agents.');
+        }
+
         if ($event->is_full) {
             throw new RuntimeException('This event is at full capacity.');
         }

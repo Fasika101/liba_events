@@ -17,7 +17,14 @@ class CheckoutController extends Controller
     {
         $event->load(['company.bankAccounts' => fn ($q) => $q->where('is_active', true)]);
 
-        if (! $event->company || ! $event->company->isPremium() || $event->company->isSuspended() || $event->status !== 'active' || $event->isExpired()) {
+        if (
+            ! $event->company
+            || ! $event->company->isPremium()
+            || $event->company->isSuspended()
+            || $event->status !== 'active'
+            || ! $event->is_public
+            || $event->isExpired()
+        ) {
             return response()->json(['ok' => false, 'state' => 'unavailable', 'message' => __('public.event_expired')], 422);
         }
 
@@ -145,6 +152,10 @@ class CheckoutController extends Controller
     public function store(Request $request, Event $event, TicketOrderService $orders)
     {
         $event->load('company');
+
+        if (! $event->is_public) {
+            return back()->withErrors(['checkout' => __('public.agents_only')])->withInput();
+        }
 
         if ($event->isExpired()) {
             return back()->withErrors(['checkout' => __('public.event_expired')])->withInput();
