@@ -29,9 +29,11 @@ class CheckoutController extends Controller
         }
 
         $data = $request->validate([
-            'bank_code' => ['nullable', 'string', 'max:40'],
+            'bank_code' => ['required', 'string', 'max:40'],
             'transaction_reference' => ['required', 'string', 'max:2000'],
             'buyer_phone' => ['nullable', 'string', 'max:20'],
+        ], [
+            'bank_code.required' => __('public.bank_required'),
         ]);
 
         $data['transaction_reference'] = VerifyEtClient::normalizeReference($data['transaction_reference']);
@@ -173,6 +175,15 @@ class CheckoutController extends Controller
             $request->merge(['buyer_phone' => '+251'.$m[1]]);
         }
 
+        $allowedBanks = $event->company
+            ?->bankAccounts()
+            ->where('is_active', true)
+            ->get()
+            ->flatMap(fn ($a) => array_filter([$a->bank_code, $a->bank_name]))
+            ->unique()
+            ->values()
+            ->all() ?? [];
+
         $data = $request->validate([
             'buyer_name' => ['required', 'string', 'max:255'],
             'buyer_email' => ['nullable', 'email', 'max:255'],
@@ -180,10 +191,12 @@ class CheckoutController extends Controller
             'buyer_address' => ['required', 'string', 'max:500'],
             'buyer_occupation' => ['nullable', 'string', 'max:150'],
             'yeneshaa_abat' => ['required', 'in:0,1'],
-            'bank_code' => ['nullable', 'string', 'max:40'],
+            'bank_code' => ['required', 'string', 'max:40', 'in:'.implode(',', $allowedBanks)],
             'transaction_reference' => ['required', 'string', 'max:2000'],
         ], [
             'buyer_phone.regex' => 'Phone must be 9 digits after +251.',
+            'bank_code.required' => __('public.bank_required'),
+            'bank_code.in' => __('public.bank_required'),
             'transaction_reference.required' => 'Enter the bank transaction / receipt ID (or paste the full SMS).',
         ]);
 

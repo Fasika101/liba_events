@@ -842,6 +842,13 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 7px;
 }
 
+.mp-req {
+    color: #f87171;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin-left: 2px;
+}
+
 .mp-form-lux .field {
     margin-bottom: 12px;
 }

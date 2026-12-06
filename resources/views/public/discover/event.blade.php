@@ -131,12 +131,12 @@
                     @csrf
                     <div class="mp-form-grid">
                         <div class="field field-span">
-                            <label for="buyer_name">{{ __('public.full_name') }}</label>
+                            <label for="buyer_name">{{ __('public.full_name') }} <span class="mp-req" aria-hidden="true">*</span></label>
                             <input id="buyer_name" name="buyer_name" value="{{ old('buyer_name') }}" required autocomplete="name">
                             @error('buyer_name') <div class="mp-error">{{ $message }}</div> @enderror
                         </div>
                         <div class="field">
-                            <label for="buyer_phone_local">{{ __('public.phone') }}</label>
+                            <label for="buyer_phone_local">{{ __('public.phone') }} <span class="mp-req" aria-hidden="true">*</span></label>
                             <div class="mp-phone">
                                 <span class="mp-phone-code">+251</span>
                                 <input id="buyer_phone_local"
@@ -157,7 +157,7 @@
                             <input id="buyer_email" type="email" name="buyer_email" value="{{ old('buyer_email') }}" autocomplete="email">
                         </div>
                         <div class="field">
-                            <label for="buyer_address">{{ __('public.address') }}</label>
+                            <label for="buyer_address">{{ __('public.address') }} <span class="mp-req" aria-hidden="true">*</span></label>
                             <input id="buyer_address" name="buyer_address" value="{{ old('buyer_address') }}" required>
                             @error('buyer_address') <div class="mp-error">{{ $message }}</div> @enderror
                         </div>
@@ -166,25 +166,26 @@
                             <input id="buyer_occupation" name="buyer_occupation" value="{{ old('buyer_occupation') }}">
                         </div>
                         <div class="field">
-                            <label for="yeneshaa_abat">{{ __('public.yeneshaa_abat') }}</label>
+                            <label for="yeneshaa_abat">{{ __('public.yeneshaa_abat') }} <span class="mp-req" aria-hidden="true">*</span></label>
                             <select id="yeneshaa_abat" name="yeneshaa_abat" required>
                                 <option value="1" @selected(old('yeneshaa_abat') === '1')>{{ __('public.yes') }}</option>
                                 <option value="0" @selected(old('yeneshaa_abat', '0') === '0')>{{ __('public.no') }}</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="bank_code">{{ __('public.bank') }}</label>
-                            <select id="bank_code" name="bank_code">
-                                <option value="">—</option>
+                            <label for="bank_code">{{ __('public.bank') }} <span class="mp-req" aria-hidden="true">*</span></label>
+                            <select id="bank_code" name="bank_code" required>
+                                <option value="" disabled @selected(old('bank_code') === null || old('bank_code') === '')>{{ __('public.select_bank') }}</option>
                                 @foreach ($accounts as $account)
                                     <option value="{{ $account->bank_code ?: $account->bank_name }}" @selected(old('bank_code') === ($account->bank_code ?: $account->bank_name))>
                                         {{ $account->bank_name }}
                                     </option>
                                 @endforeach
                             </select>
+                            @error('bank_code') <div class="mp-error">{{ $message }}</div> @enderror
                         </div>
                         <div class="field field-span">
-                            <label for="transaction_reference">{{ __('public.transaction_id') }}</label>
+                            <label for="transaction_reference">{{ __('public.transaction_id') }} <span class="mp-req" aria-hidden="true">*</span></label>
                             <input id="transaction_reference"
                                    name="transaction_reference"
                                    type="text"
