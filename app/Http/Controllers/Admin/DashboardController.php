@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\LatestEventSales;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -22,33 +23,8 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
-        // Prefer the event with the newest ticket sale so Mini App + agent sales are both counted.
-        $latestSoldEventId = Ticket::query()
-            ->whereHas('event', fn ($q) => $q->withTrashed()->where('company_id', $companyId))
-            ->orderByDesc('sold_at')
-            ->orderByDesc('id')
-            ->value('event_id');
-
-        $latestEvent = $latestSoldEventId
-            ? Event::withTrashed()
-                ->forCompany($companyId)
-                ->withCount('tickets')
-                ->withSum('tickets', 'price_paid')
-                ->whereKey($latestSoldEventId)
-                ->first()
-            : $events->first();
-
-        if ($latestEvent) {
-            // Explicit all-channel totals (agents + Mini App / self).
-            $latestEvent->setAttribute(
-                'tickets_sum_price_paid',
-                (float) Ticket::query()->where('event_id', $latestEvent->id)->sum('price_paid')
-            );
-            $latestEvent->setAttribute(
-                'tickets_count',
-                (int) Ticket::query()->where('event_id', $latestEvent->id)->count()
-            );
-        }
+        $latestSales = LatestEventSales::forCompany($companyId);
+        $latestEvent = $latestSales['event'];
 
         $agentStats = User::where('role', 'agent')
             ->where('company_id', $companyId)
@@ -185,14 +161,15 @@ class DashboardController extends Controller
             'events'  => Event::forCompany($companyId)->count(),
             'tickets' => (clone $ticketQuery)->count(),
             'revenue' => (clone $ticketQuery)->sum('price_paid'),
-            'latest_event_revenue' => (float) ($latestEvent->tickets_sum_price_paid ?? 0),
-            'latest_event_tickets' => (int) ($latestEvent->tickets_count ?? 0),
+            'latest_event_revenue' => $latestSales['revenue'],
+            'latest_event_tickets' => $latestSales['tickets'],
             'latest_event_title' => $latestEvent?->title,
         ];
 
         return view('admin.dashboard', compact(
             'events',
             'latestEvent',
+            'latestSales',
             'agentStats',
             'salesChannels',
             'agentPerformanceByEvent',

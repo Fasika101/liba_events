@@ -142,14 +142,15 @@
         <div class="col-lg-3 col-6">
             <div class="small-box bg-warning">
                 <div class="inner">
-                    <h3>{{ number_format((float) ($latestEvent->tickets_sum_price_paid ?? 0), 2) }}</h3>
+                    <h3>{{ number_format($latestSales['revenue'], 2) }}</h3>
                     <p>
                         Latest Event Revenue
-                        <span class="d-block text-sm font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
-                            {{ (int) ($latestEvent->tickets_count ?? 0) }} tickets · agents + Mini App
+                        <span class="d-block font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.3;">
                             @if ($latestEvent)
-                                <br>{{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}
+                                {{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}<br>
                             @endif
+                            Agents: {{ $latestSales['agent_tickets'] }} · {{ number_format($latestSales['agent_revenue'], 2) }}<br>
+                            Mini App: {{ $latestSales['mini_app_tickets'] }} · {{ number_format($latestSales['mini_app_revenue'], 2) }}
                         </span>
                     </p>
                 </div>
