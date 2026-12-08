@@ -146,7 +146,10 @@
                     <p>
                         Latest Event Revenue
                         <span class="d-block font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.3;">
-                            @if ($latestEvent)
+                            @if ($latestSales['events']->count() > 1)
+                                {{ $latestSales['events']->count() }} events on @ethdate($latestSales['day'])
+                                <span title="{{ $latestSales['events']->pluck('title')->implode(', ') }}"><i class="fas fa-info-circle"></i></span><br>
+                            @elseif ($latestEvent)
                                 {{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}<br>
                             @endif
                             Agents: {{ $latestSales['agent_tickets'] }} · {{ number_format($latestSales['agent_revenue'], 2) }}<br>
