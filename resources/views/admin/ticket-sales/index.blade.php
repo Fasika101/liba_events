@@ -145,11 +145,12 @@
                     <h3>{{ number_format((float) ($latestEvent->tickets_sum_price_paid ?? 0), 2) }}</h3>
                     <p>
                         Latest Event Revenue
-                        @if ($latestEvent)
-                            <span class="d-block text-sm font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
-                                {{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}
-                            </span>
-                        @endif
+                        <span class="d-block text-sm font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
+                            {{ (int) ($latestEvent->tickets_count ?? 0) }} tickets · agents + Mini App
+                            @if ($latestEvent)
+                                <br>{{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}
+                            @endif
+                        </span>
                     </p>
                 </div>
                 <div class="icon"><i class="fas fa-star"></i></div>

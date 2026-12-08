@@ -30,9 +30,49 @@ class TicketSalesController extends Controller
 
         $totalTickets = $events->sum('tickets_count');
         $totalRevenue = $events->sum('tickets_sum_price_paid');
-        $latestEvent = $events->first();
+        $latestEvent = $this->resolveLatestEvent($companyId);
 
         return view('admin.ticket-sales.index', compact('events', 'totalTickets', 'totalRevenue', 'latestEvent'));
+    }
+
+    /**
+     * Event with the most recent sale (agent or Mini App). Totals include every ticket.
+     */
+    private function resolveLatestEvent(int $companyId): ?Event
+    {
+        $eventId = Ticket::query()
+            ->whereHas('event', fn ($q) => $q->withTrashed()->where('company_id', $companyId))
+            ->orderByDesc('sold_at')
+            ->orderByDesc('id')
+            ->value('event_id');
+
+        $query = Event::withTrashed()
+            ->forCompany($companyId)
+            ->withCount('tickets')
+            ->withSum('tickets', 'price_paid');
+
+        $event = $eventId
+            ? (clone $query)->whereKey($eventId)->first()
+            : null;
+
+        $event ??= $query
+            ->orderByRaw('COALESCE(held_at, end_at, start_at) DESC')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($event) {
+            // Force all-channel totals (agents + Mini App), not a filtered subset.
+            $event->setAttribute(
+                'tickets_sum_price_paid',
+                (float) Ticket::query()->where('event_id', $event->id)->sum('price_paid')
+            );
+            $event->setAttribute(
+                'tickets_count',
+                (int) Ticket::query()->where('event_id', $event->id)->count()
+            );
+        }
+
+        return $event;
     }
 
     /** Detail: all buyers for a single event */

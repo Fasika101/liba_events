@@ -31,11 +31,12 @@
                     <h3>{{ number_format($summary['latest_event_revenue'] ?? 0, 2) }}</h3>
                     <p>
                         Latest Event Revenue
-                        @if (!empty($summary['latest_event_title']))
-                            <span class="d-block font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
-                                {{ \Illuminate\Support\Str::limit($summary['latest_event_title'], 28) }}
-                            </span>
-                        @endif
+                        <span class="d-block font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
+                            {{ (int) ($summary['latest_event_tickets'] ?? 0) }} tickets · agents + Mini App
+                            @if (!empty($summary['latest_event_title']))
+                                <br>{{ \Illuminate\Support\Str::limit($summary['latest_event_title'], 28) }}
+                            @endif
+                        </span>
                     </p>
                 </div>
                 <div class="icon"><i class="fas fa-star"></i></div>
