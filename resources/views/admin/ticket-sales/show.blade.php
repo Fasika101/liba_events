@@ -286,6 +286,18 @@
                                                class="btn btn-sm btn-outline-warning" title="Edit this ticket">
                                                 <i class="fas fa-edit"></i>
                                             </a>
+                                            <form method="POST"
+                                                  action="{{ route('admin.ticket-sales.tickets.destroy', [$event, $ticket]) }}"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Delete ticket {{ $ticket->ticket_code }}? This cannot be undone. Capacity and revenue will update.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Delete this ticket">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

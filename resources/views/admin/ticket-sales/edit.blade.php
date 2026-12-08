@@ -180,5 +180,32 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-danger">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-trash-alt mr-2"></i> Delete ticket</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Removes this sale permanently. Event capacity and revenue totals update right away.
+                        @if ($ticket->agent_id)
+                            Sold by agent: <strong>{{ $ticket->agent?->name ?? 'Agent' }}</strong>.
+                        @else
+                            This was a Mini App sale.
+                        @endif
+                    </p>
+                    <form method="POST"
+                          action="{{ route('admin.ticket-sales.tickets.destroy', [$event, $ticket]) }}"
+                          onsubmit="return confirm('Delete ticket {{ $ticket->ticket_code }}? This cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-block">
+                            <i class="fas fa-trash-alt mr-1"></i> Delete ticket
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </x-app-layout>

@@ -182,6 +182,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('ticket-sales/{event}/tickets/{ticket}/send-receipt', [AdminTicketSalesController::class, 'sendReceiptEmail'])->name('ticket-sales.tickets.send-receipt');
         Route::get('ticket-sales/{event}/tickets/{ticket}/edit', [AdminTicketSalesController::class, 'edit'])->name('ticket-sales.tickets.edit');
         Route::put('ticket-sales/{event}/tickets/{ticket}', [AdminTicketSalesController::class, 'update'])->name('ticket-sales.tickets.update');
+        Route::delete('ticket-sales/{event}/tickets/{ticket}', [AdminTicketSalesController::class, 'destroy'])->name('ticket-sales.tickets.destroy');
         Route::get('ticket-sales/{event}', [AdminTicketSalesController::class, 'show'])->name('ticket-sales.show');
 
         Route::get('premium', [AdminPremiumFeaturesController::class, 'index'])->name('premium.index');

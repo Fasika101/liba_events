@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Mail\TicketReceiptMail;
 use App\Models\Event;
 use App\Models\Ticket;
+use App\Models\TicketOrder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -22,14 +24,15 @@ class TicketSalesController extends Controller
             ->forCompany($companyId)
             ->withCount('tickets')
             ->withSum('tickets', 'price_paid')
-            ->orderByDesc('start_at')
+            ->orderByRaw('COALESCE(held_at, end_at, start_at) DESC')
             ->orderByDesc('id')
             ->get();
 
         $totalTickets = $events->sum('tickets_count');
         $totalRevenue = $events->sum('tickets_sum_price_paid');
+        $latestEvent = $events->first();
 
-        return view('admin.ticket-sales.index', compact('events', 'totalTickets', 'totalRevenue'));
+        return view('admin.ticket-sales.index', compact('events', 'totalTickets', 'totalRevenue', 'latestEvent'));
     }
 
     /** Detail: all buyers for a single event */
@@ -124,6 +127,7 @@ class TicketSalesController extends Controller
     public function edit(Event $event, Ticket $ticket)
     {
         $this->authorizeTicketInEvent($event, $ticket);
+        $ticket->loadMissing('agent');
 
         return view('admin.ticket-sales.edit', compact('event', 'ticket'));
     }
@@ -163,10 +167,57 @@ class TicketSalesController extends Controller
         return redirect()->route('admin.ticket-sales.show', $event)->with('status', 'Ticket updated successfully.');
     }
 
+    /**
+     * Permanently remove a sold ticket (agent or Mini App). Restores capacity/revenue counts.
+     */
+    public function destroy(Event $event, Ticket $ticket)
+    {
+        $this->authorizeTicketInEvent($event, $ticket);
+
+        if (! auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $code = $ticket->ticket_code;
+
+        DB::transaction(function () use ($ticket) {
+            $ticket = Ticket::query()->whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+
+            // If this ticket came from an online order, cancel that order and detach first.
+            $order = TicketOrder::query()
+                ->where('ticket_id', $ticket->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($order) {
+                $order->update([
+                    'ticket_id' => null,
+                    'status' => TicketOrder::STATUS_CANCELLED,
+                    'reviewed_by' => auth()->id(),
+                    'reviewed_at' => now(),
+                    'admin_note' => $order->admin_note ?: 'Ticket deleted by organization admin from Ticket Sales.',
+                ]);
+            }
+
+            $ticket->delete();
+        });
+
+        return redirect()
+            ->route('admin.ticket-sales.show', $event)
+            ->with('status', 'Ticket '.$code.' deleted. Capacity and revenue updated.');
+    }
+
     private function authorizeTicketInEvent(Event $event, Ticket $ticket): void
     {
         if ((int) $ticket->event_id !== (int) $event->id) {
             abort(404);
+        }
+
+        $companyId = auth()->user()->requireCompanyId();
+        $event->loadMissing('company');
+
+        if ((int) $event->company_id !== (int) $companyId) {
+            abort(403);
         }
     }
 }

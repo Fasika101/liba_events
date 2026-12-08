@@ -17,9 +17,12 @@ class DashboardController extends Controller
         $events = Event::forCompany($companyId)
             ->withCount('tickets')
             ->withSum('tickets', 'price_paid')
-            ->latest('start_at')
+            ->orderByRaw('COALESCE(held_at, end_at, start_at) DESC')
+            ->orderByDesc('id')
             ->take(6)
             ->get();
+
+        $latestEvent = $events->first();
 
         $agentStats = User::where('role', 'agent')
             ->where('company_id', $companyId)
@@ -156,10 +159,13 @@ class DashboardController extends Controller
             'events'  => Event::forCompany($companyId)->count(),
             'tickets' => (clone $ticketQuery)->count(),
             'revenue' => (clone $ticketQuery)->sum('price_paid'),
+            'latest_event_revenue' => (float) ($latestEvent->tickets_sum_price_paid ?? 0),
+            'latest_event_title' => $latestEvent?->title,
         ];
 
         return view('admin.dashboard', compact(
             'events',
+            'latestEvent',
             'agentStats',
             'salesChannels',
             'agentPerformanceByEvent',

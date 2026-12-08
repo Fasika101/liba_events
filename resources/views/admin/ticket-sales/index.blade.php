@@ -121,7 +121,7 @@
 
     {{-- Grand totals --}}
     <div class="row ts-summary mb-3">
-        <div class="col-lg-4 col-6">
+        <div class="col-lg-3 col-6">
             <div class="small-box bg-info">
                 <div class="inner">
                     <h3>{{ $totalTickets }}</h3>
@@ -130,7 +130,7 @@
                 <div class="icon"><i class="fas fa-ticket-alt"></i></div>
             </div>
         </div>
-        <div class="col-lg-4 col-6">
+        <div class="col-lg-3 col-6">
             <div class="small-box bg-success">
                 <div class="inner">
                     <h3>{{ number_format($totalRevenue, 2) }}</h3>
@@ -139,7 +139,23 @@
                 <div class="icon"><i class="fas fa-coins"></i></div>
             </div>
         </div>
-        <div class="col-lg-4 col-6">
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-warning">
+                <div class="inner">
+                    <h3>{{ number_format((float) ($latestEvent->tickets_sum_price_paid ?? 0), 2) }}</h3>
+                    <p>
+                        Latest Event Revenue
+                        @if ($latestEvent)
+                            <span class="d-block text-sm font-weight-normal" style="opacity:.9;font-size:.75rem;line-height:1.2;">
+                                {{ \Illuminate\Support\Str::limit($latestEvent->title, 28) }}
+                            </span>
+                        @endif
+                    </p>
+                </div>
+                <div class="icon"><i class="fas fa-star"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
             <div class="small-box bg-primary">
                 <div class="inner">
                     <h3>{{ $events->count() }}</h3>
